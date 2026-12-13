@@ -326,3 +326,66 @@ def test_setpoint_schedule_create_update_and_delete():
         schedule.deactivate_away()
         schedule.update()
         assert methods == ["GET", "POST", "PUT", "DELETE"]
+
+
+def test_setpoint_schedules_list_options_and_delete():
+    """Test listing schedules, auto_tune/lowest_setpoint options, and delete()."""
+    now = datetime.now(UTC).replace(second=0, microsecond=0)
+    existing_schedules = [
+        {
+            "uuid": "sched-1",
+            "name": "Winter vacation",
+            "startTime": (now - timedelta(hours=1)).isoformat(),
+            "endTime": (now + timedelta(days=3)).isoformat(),
+            "autoTune": False,
+            "lowestSetpoint": 16.5,
+        },
+        {
+            "uuid": "sched-2",
+            "name": "Home Assistant away schedule",
+            "startTime": (now + timedelta(days=1)).isoformat(),
+            "endTime": (now + timedelta(days=5)).isoformat(),
+            "autoTune": True,
+            "lowestSetpoint": 12,
+        },
+    ]
+    recorded: list[tuple[str, str, dict | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode()) if request.content else None
+        recorded.append((request.method, request.url.path, body))
+        if request.method == "GET":
+            return httpx.Response(200, json=existing_schedules)
+        return httpx.Response(204)
+
+    with _make_sync_client(handler) as ngenic:
+        tune = Tune(ngenic._session, TUNE_JSON)
+        schedules = tune.setpoint_schedules()
+        assert len(schedules) == 2
+        assert schedules[0].name() == "Winter vacation"
+        assert schedules[0].active() is True
+        assert schedules[0].auto_tune() is False
+        assert schedules[0].lowest_setpoint() == 16.5
+
+        schedules[0].set_schedule(
+            now, now + timedelta(days=4), auto_tune=False, lowest_setpoint=15.0
+        )
+        schedules[0].update()
+        assert recorded[-1][0] == "PUT"
+        assert recorded[-1][2]["autoTune"] is False
+        assert recorded[-1][2]["lowestSetpoint"] == 15.0
+
+        schedules[0].delete()
+        assert recorded[-1][0] == "DELETE"
+        assert recorded[-1][1].endswith("/setpointschedules/sched-1")
+
+    async def _run_async() -> None:
+        async with _make_async_client(handler) as ngenic:
+            tune = Tune(ngenic._session, TUNE_JSON)
+            schedules = await tune.async_setpoint_schedules()
+            assert len(schedules) == 2
+            await schedules[1].async_delete()
+            assert recorded[-1][0] == "DELETE"
+            assert recorded[-1][1].endswith("/setpointschedules/sched-2")
+
+    asyncio.run(_run_async())

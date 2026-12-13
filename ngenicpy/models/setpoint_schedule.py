@@ -72,7 +72,25 @@ class SetpointSchedule(NgenicBase):
         """Get active attribute."""
         return self._active
 
-    def activate_away(self) -> None:
+    def auto_tune(self) -> bool:
+        """Get autoTune attribute."""
+        try:
+            return bool(self["autoTune"])
+        except AttributeError:
+            return True
+
+    def lowest_setpoint(self) -> float | None:
+        """Get lowestSetpoint attribute."""
+        try:
+            return self["lowestSetpoint"]
+        except AttributeError:
+            return None
+
+    def activate_away(
+        self,
+        auto_tune: bool | None = None,
+        lowest_setpoint: float | None = None,
+    ) -> None:
         """Set the away schedule as activated from now on."""
         self._active = True
         now = datetime.now(UTC).replace(second=0, microsecond=0)
@@ -83,17 +101,42 @@ class SetpointSchedule(NgenicBase):
         # set schedule endTime to datetime.now(UTC) + XX days in ISO 8601:2004
         self["endTime"] = (now + timedelta(days=self._away_days)).isoformat()
 
+        if auto_tune is not None:
+            self["autoTune"] = auto_tune
+        if lowest_setpoint is not None:
+            self["lowestSetpoint"] = lowest_setpoint
+
     def deactivate_away(self) -> None:
         """Set the away schedule as deactivated."""
         self._active = False
         self["startTime"] = None
         self["endTime"] = None
 
-    def set_schedule(self, start_time: datetime, end_time: datetime) -> None:
+    def set_schedule(
+        self,
+        start_time: datetime,
+        end_time: datetime,
+        auto_tune: bool | None = None,
+        lowest_setpoint: float | None = None,
+    ) -> None:
         """Set custom schedule."""
         self._active = True
         self["startTime"] = start_time.astimezone(UTC).isoformat()
         self["endTime"] = end_time.astimezone(UTC).isoformat()
+        if auto_tune is not None:
+            self["autoTune"] = auto_tune
+        if lowest_setpoint is not None:
+            self["lowestSetpoint"] = lowest_setpoint
+
+    def delete(self) -> None:
+        """Delete this schedule if it exists on the server."""
+        self.deactivate_away()
+        self.update()
+
+    async def async_delete(self) -> None:
+        """Delete this schedule if it exists on the server (async)."""
+        self.deactivate_away()
+        await self.async_update()
 
     def update(self) -> None:
         """Update this schedule with its current values."""

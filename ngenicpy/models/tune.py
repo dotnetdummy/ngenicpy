@@ -164,6 +164,48 @@ class Tune(NgenicBase):
             url, Node, invalidate_cache, tune_uuid=self.uuid()
         )
 
+    def setpoint_schedules(
+        self, invalidate_cache: bool = False
+    ) -> list[SetpointSchedule]:
+        """List all setpoint schedules for this tune.
+
+        :param bool invalidate_cache:
+            if the cache should be invalidated or not (default: False)
+        :return:
+            a list of setpoint schedules
+        :rtype:
+            `list(~ngenic.models.setpoint_schedule.SetpointSchedule)`
+        """
+        url = API_PATH["setpoint_schedules"].format(tune_uuid=self.uuid())
+        rsp_json = self._parse(self._get(url, invalidate_cache))
+        if not rsp_json:
+            return []
+        return [
+            self._new_instance(SetpointSchedule, obj, tune_uuid=self.uuid())
+            for obj in rsp_json
+        ]
+
+    async def async_setpoint_schedules(
+        self, invalidate_cache: bool = False
+    ) -> list[SetpointSchedule]:
+        """List all setpoint schedules for this tune (async).
+
+        :param bool invalidate_cache:
+            if the cache should be invalidated or not (default: False)
+        :return:
+            a list of setpoint schedules
+        :rtype:
+            `list(~ngenic.models.setpoint_schedule.SetpointSchedule)`
+        """
+        url = API_PATH["setpoint_schedules"].format(tune_uuid=self.uuid())
+        rsp_json = self._parse(await self._async_get(url, invalidate_cache))
+        if not rsp_json:
+            return []
+        return [
+            self._new_instance(SetpointSchedule, obj, tune_uuid=self.uuid())
+            for obj in rsp_json
+        ]
+
     def setpoint_schedule(
         self, name: str, invalidate_cache: bool = False
     ) -> SetpointSchedule:
