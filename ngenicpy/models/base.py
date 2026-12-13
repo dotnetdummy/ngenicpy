@@ -279,7 +279,10 @@ class NgenicBase:
     ):
         server_msg: str = None
         if res is not None and res.status_code == 429:
-            server_msg = f"Too many requests have been made, retry again after {res.headers['X-RateLimit-Reset']}"
+            retry_after = res.headers.get("X-RateLimit-Reset", "unknown")
+            server_msg = (
+                f"Too many requests have been made, retry again after {retry_after}"
+            )
         else:
             try:
                 server_msg = res.json()["message"]
@@ -364,20 +367,20 @@ class NgenicBase:
 
     def _post(self, url: str, data: Any = None, is_json: bool = True, **kwargs):
         data, headers = self._prehandle_write(data, is_json, **kwargs)
-        return self._request("post", f"{API_URL}/{url}", data=data, headers=headers)
+        return self._request("post", f"{API_URL}/{url}", content=data, headers=headers)
 
     def _async_post(self, url: str, data: Any = None, is_json: bool = True, **kwargs):
         data, headers = self._prehandle_write(data, is_json, **kwargs)
         return self._async_request(
-            "post", f"{API_URL}/{url}", False, data=data, headers=headers
+            "post", f"{API_URL}/{url}", False, content=data, headers=headers
         )
 
     def _put(self, url: str, data: Any = None, is_json: bool = True, **kwargs):
         data, headers = self._prehandle_write(data, is_json, **kwargs)
-        return self._request("put", f"{API_URL}/{url}", data=data, headers=headers)
+        return self._request("put", f"{API_URL}/{url}", content=data, headers=headers)
 
     def _async_put(self, url: str, data: Any = None, is_json: bool = True, **kwargs):
         data, headers = self._prehandle_write(data, is_json, **kwargs)
         return self._async_request(
-            "put", f"{API_URL}/{url}", False, data=data, headers=headers
+            "put", f"{API_URL}/{url}", False, content=data, headers=headers
         )
