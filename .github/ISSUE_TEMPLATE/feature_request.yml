@@ -1,0 +1,33 @@
+name: Feature request / Change proposal
+description: Suggest a new feature, API endpoint, enhancement, or refactor (required before opening a PR)
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to propose a new feature, Ngenic API endpoint, enhancement, or behavioral change.
+        **Please wait for maintainer approval on this issue before opening a pull request.**
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem are you trying to solve, or what Ngenic API functionality is missing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the proposed Python API (sync/async methods, models, enums, etc.) and link to the relevant Ngenic API docs if applicable.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to submit a pull request for this once the approach is approved.
+          required: false

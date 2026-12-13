@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a bug or unexpected behavior in ngenicpy
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill out the details below so we can investigate.
+        **Remember to redact your Ngenic API token from any code snippets or logs.**
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what is happening and what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Minimal code snippet or steps to reproduce the issue.
+      placeholder: |
+        ```python
+        from ngenicpy import Ngenic
+
+        with Ngenic(token="REDACTED") as ngenic:
+            ...
+        ```
+    validations:
+      required: true
+
+  - type: input
+    id: python_version
+    attributes:
+      label: Python version
+      placeholder: e.g. 3.12.8
+    validations:
+      required: true
+
+  - type: input
+    id: ngenicpy_version
+    attributes:
+      label: ngenicpy version
+      placeholder: e.g. 0.5.2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: client_mode
+    attributes:
+      label: Client mode
+      options:
+        - Async (AsyncNgenic)
+        - Sync (Ngenic)
+        - Both / Unknown
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Traceback / Logs
+      description: |
+        Paste the full traceback or debug logs from `ngenicpy`.
+        Remove any API tokens or personal identifiers.
+      render: text
+    validations:
+      required: false
